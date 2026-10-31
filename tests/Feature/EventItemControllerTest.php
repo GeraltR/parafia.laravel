@@ -139,4 +139,60 @@ class EventItemControllerTest extends TestCase
         $response->assertNoContent();
         $this->assertDatabaseMissing('event_items', ['id' => $event->id]);
     }
+
+    public function test_archive_paginates_six_items_per_page_ordered_by_date_desc(): void
+    {
+        for ($i = 0; $i < 8; $i++) {
+            EventItem::create(['date' => now()->subDays($i), 'time' => '10:00', 'title' => "Wydarzenie {$i}", 'description' => 'x']);
+        }
+
+        $firstPage = $this->getJson('/api/events/archive');
+        $secondPage = $this->getJson('/api/events/archive?page=2');
+
+        $firstPage->assertOk();
+        $firstPage->assertJsonCount(6, 'data');
+        $firstPage->assertJsonPath('data.0.title', 'Wydarzenie 0');
+        $firstPage->assertJsonPath('meta.last_page', 2);
+        $firstPage->assertJsonPath('meta.total', 8);
+        $secondPage->assertJsonCount(2, 'data');
+        $secondPage->assertJsonPath('data.1.title', 'Wydarzenie 7');
+    }
+
+    public function test_archive_filters_by_phrase_in_title_description_and_body(): void
+    {
+        EventItem::create(['date' => now(), 'time' => '10:00', 'title' => 'Rekolekcje adwentowe', 'description' => 'x']);
+        EventItem::create(['date' => now(), 'time' => '11:00', 'title' => 'Inne', 'description' => 'Zapisy na rekolekcje']);
+        EventItem::create(['date' => now(), 'time' => '12:00', 'title' => 'Jeszcze inne', 'description' => 'x', 'body' => '<p>Rekolekcje w treści</p>']);
+        EventItem::create(['date' => now(), 'time' => '13:00', 'title' => 'Bez związku', 'description' => 'x']);
+
+        $response = $this->getJson('/api/events/archive?search=rekolekcje');
+
+        $response->assertOk();
+        $response->assertJsonCount(3, 'data');
+        $response->assertJsonMissing(['title' => 'Bez związku']);
+    }
+
+    public function test_archive_rejects_too_long_search_phrase(): void
+    {
+        $response = $this->getJson('/api/events/archive?search='.str_repeat('a', 101));
+
+        $response->assertStatus(422);
+    }
+
+    public function test_show_returns_single_event_publicly(): void
+    {
+        $event = EventItem::create(['date' => now(), 'time' => '10:00', 'title' => 'Pojedyncze', 'description' => 'x']);
+
+        $response = $this->getJson("/api/events/{$event->id}");
+
+        $response->assertOk();
+        $response->assertJsonPath('data.title', 'Pojedyncze');
+    }
+
+    public function test_show_returns_404_for_missing_event(): void
+    {
+        $response = $this->getJson('/api/events/999999');
+
+        $response->assertNotFound();
+    }
 }

@@ -3,11 +3,29 @@
 namespace App\Services;
 
 use App\Models\NewsItem;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\UploadedFile;
 
 class NewsItemService
 {
+    public const ARCHIVE_PER_PAGE = 6;
+
     public function __construct(private readonly MediaService $mediaService) {}
+
+    public function archive(?string $search): LengthAwarePaginator
+    {
+        return NewsItem::with('author')
+            ->when($search !== null, function ($query) use ($search): void {
+                $pattern = "%{$search}%";
+                $query->where(fn ($q) => $q
+                    ->where('title', 'like', $pattern)
+                    ->orWhere('excerpt', 'like', $pattern)
+                    ->orWhere('body', 'like', $pattern));
+            })
+            ->orderByDesc('date')
+            ->orderByDesc('id')
+            ->paginate(self::ARCHIVE_PER_PAGE);
+    }
 
     public function create(array $data): NewsItem
     {

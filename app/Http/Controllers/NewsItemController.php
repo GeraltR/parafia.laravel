@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SearchArchiveRequest;
 use App\Http\Requests\StoreNewsItemRequest;
 use App\Http\Requests\UpdateNewsItemRequest;
 use App\Http\Requests\UploadNewsImageRequest;
@@ -21,6 +22,18 @@ class NewsItemController extends Controller
         return NewsItemResource::collection(
             NewsItem::with('author')->orderByDesc('date')->limit(4)->get()
         );
+    }
+
+    public function archive(SearchArchiveRequest $request): AnonymousResourceCollection
+    {
+        return NewsItemResource::collection(
+            $this->newsItemService->archive($request->searchPhrase())->withQueryString()
+        );
+    }
+
+    public function show(NewsItem $newsItem): NewsItemResource
+    {
+        return NewsItemResource::make($newsItem->load('author'));
     }
 
     public function manage(): AnonymousResourceCollection

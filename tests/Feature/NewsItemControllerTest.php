@@ -156,4 +156,52 @@ class NewsItemControllerTest extends TestCase
         $response->assertOk();
         $this->assertStringContainsString('/storage/news/', $response->json('url'));
     }
+
+    public function test_archive_paginates_six_items_per_page_ordered_by_date_desc(): void
+    {
+        for ($i = 0; $i < 7; $i++) {
+            NewsItem::create(['date' => now()->subDays($i), 'title' => "Aktualność {$i}", 'excerpt' => 'x']);
+        }
+
+        $firstPage = $this->getJson('/api/news/archive');
+        $secondPage = $this->getJson('/api/news/archive?page=2');
+
+        $firstPage->assertOk();
+        $firstPage->assertJsonCount(6, 'data');
+        $firstPage->assertJsonPath('data.0.title', 'Aktualność 0');
+        $firstPage->assertJsonPath('meta.last_page', 2);
+        $secondPage->assertJsonCount(1, 'data');
+        $secondPage->assertJsonPath('data.0.title', 'Aktualność 6');
+    }
+
+    public function test_archive_filters_by_phrase_in_title_excerpt_and_body(): void
+    {
+        NewsItem::create(['date' => now(), 'title' => 'Pielgrzymka do Częstochowy', 'excerpt' => 'x']);
+        NewsItem::create(['date' => now(), 'title' => 'Inne', 'excerpt' => 'Relacja z pielgrzymki']);
+        NewsItem::create(['date' => now(), 'title' => 'Jeszcze inne', 'excerpt' => 'x', 'body' => '<p>Pielgrzymka w treści</p>']);
+        NewsItem::create(['date' => now(), 'title' => 'Bez związku', 'excerpt' => 'x']);
+
+        $response = $this->getJson('/api/news/archive?search=pielgrzym');
+
+        $response->assertOk();
+        $response->assertJsonCount(3, 'data');
+        $response->assertJsonMissing(['title' => 'Bez związku']);
+    }
+
+    public function test_show_returns_single_news_publicly(): void
+    {
+        $news = NewsItem::create(['date' => now(), 'title' => 'Pojedyncza', 'excerpt' => 'x']);
+
+        $response = $this->getJson("/api/news/{$news->id}");
+
+        $response->assertOk();
+        $response->assertJsonPath('data.title', 'Pojedyncza');
+    }
+
+    public function test_show_returns_404_for_missing_news(): void
+    {
+        $response = $this->getJson('/api/news/999999');
+
+        $response->assertNotFound();
+    }
 }

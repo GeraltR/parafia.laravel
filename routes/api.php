@@ -79,6 +79,8 @@ Route::post('/associations/upload-image', [AssociationController::class, 'upload
     ->middleware(['auth:sanctum', 'can-write:content']);
 
 Route::get('/events', [EventItemController::class, 'index']);
+Route::get('/events/archive', [EventItemController::class, 'archive']);
+Route::get('/events/{eventItem}', [EventItemController::class, 'show'])->whereNumber('eventItem');
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/events/manage', [EventItemController::class, 'manage']);
 });
@@ -90,6 +92,8 @@ Route::delete('/events/{eventItem}', [EventItemController::class, 'destroy'])
     ->middleware(['auth:sanctum', 'can-write:content']);
 
 Route::get('/news', [NewsItemController::class, 'index']);
+Route::get('/news/archive', [NewsItemController::class, 'archive']);
+Route::get('/news/{newsItem}', [NewsItemController::class, 'show'])->whereNumber('newsItem');
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/news/manage', [NewsItemController::class, 'manage']);
 });

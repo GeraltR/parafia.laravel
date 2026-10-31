@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SearchArchiveRequest;
 use App\Http\Requests\StoreEventItemRequest;
 use App\Http\Requests\UpdateEventItemRequest;
 use App\Http\Resources\EventItemResource;
@@ -24,6 +25,18 @@ class EventItemController extends Controller
                 ->limit(4)
                 ->get()
         );
+    }
+
+    public function archive(SearchArchiveRequest $request): AnonymousResourceCollection
+    {
+        return EventItemResource::collection(
+            $this->eventItemService->archive($request->searchPhrase())->withQueryString()
+        );
+    }
+
+    public function show(EventItem $eventItem): EventItemResource
+    {
+        return EventItemResource::make($eventItem->load('author'));
     }
 
     public function manage(): AnonymousResourceCollection
