@@ -18,14 +18,14 @@ class LiturgiaTopicController extends Controller
 
     public function index(): AnonymousResourceCollection
     {
-        $topics = LiturgiaTopic::with('author')->visible()->orderBy('order')->get();
+        $topics = LiturgiaTopic::with('author')->visible()->newestFirst()->get();
 
         return LiturgiaTopicResource::collection($topics);
     }
 
     public function manage(): AnonymousResourceCollection
     {
-        $topics = LiturgiaTopic::with('author')->orderBy('order')->get();
+        $topics = LiturgiaTopic::with('author')->newestFirst()->get();
 
         return LiturgiaTopicResource::collection($topics);
     }

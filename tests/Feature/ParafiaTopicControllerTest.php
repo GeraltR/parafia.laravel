@@ -51,6 +51,38 @@ class ParafiaTopicControllerTest extends TestCase
         $response->assertJsonPath('data.1.title', 'B');
     }
 
+    public function test_index_sorts_newest_first_then_by_title(): void
+    {
+        $author = User::factory()->create();
+        $this->travelTo('2026-01-10 12:00:00');
+        ParafiaTopic::create(['title' => 'Bez daty, starszy', 'author_id' => $author->id]);
+        $this->travelTo('2026-03-01 12:00:00');
+        ParafiaTopic::create(['title' => 'Chrzest', 'author_id' => $author->id, 'visible_from' => '2026-02-01 08:00:00']);
+        ParafiaTopic::create(['title' => 'Bierzmowanie', 'author_id' => $author->id, 'visible_from' => '2026-02-01 08:00:00']);
+        ParafiaTopic::create(['title' => 'Bez daty, nowszy', 'author_id' => $author->id]);
+        ParafiaTopic::create(['title' => 'Archiwum', 'author_id' => $author->id, 'visible_from' => '2025-12-01 08:00:00']);
+
+        $response = $this->getJson('/api/parafia-topics');
+
+        $response->assertOk();
+        $this->assertSame(
+            ['Bez daty, nowszy', 'Bierzmowanie', 'Chrzest', 'Bez daty, starszy', 'Archiwum'],
+            array_column($response->json('data'), 'title'),
+        );
+    }
+
+    public function test_manage_uses_the_same_order(): void
+    {
+        $author = $this->actingAsLevel(PermissionLevel::Viewer);
+        ParafiaTopic::create(['title' => 'Stary', 'author_id' => $author->id, 'visible_from' => '2026-01-01 08:00:00']);
+        ParafiaTopic::create(['title' => 'Przyszły', 'author_id' => $author->id, 'visible_from' => now()->addDay()]);
+
+        $response = $this->getJson('/api/parafia-topics/manage');
+
+        $response->assertOk();
+        $this->assertSame(['Przyszły', 'Stary'], array_column($response->json('data'), 'title'));
+    }
+
     public function test_manage_requires_authentication(): void
     {
         $response = $this->getJson('/api/parafia-topics/manage');

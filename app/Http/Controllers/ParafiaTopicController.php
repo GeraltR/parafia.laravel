@@ -18,14 +18,14 @@ class ParafiaTopicController extends Controller
 
     public function index(): AnonymousResourceCollection
     {
-        $topics = ParafiaTopic::with('author')->visible()->orderBy('order')->get();
+        $topics = ParafiaTopic::with('author')->visible()->newestFirst()->get();
 
         return ParafiaTopicResource::collection($topics);
     }
 
     public function manage(): AnonymousResourceCollection
     {
-        $topics = ParafiaTopic::with('author')->orderBy('order')->get();
+        $topics = ParafiaTopic::with('author')->newestFirst()->get();
 
         return ParafiaTopicResource::collection($topics);
     }
