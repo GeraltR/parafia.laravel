@@ -32,6 +32,10 @@ class ContactAddressControllerTest extends TestCase
             'nip' => '1234563218',
             'bankAccountNumber' => '12 3456 7890 1234 5678 9012 3456',
             'bankName' => 'Bank Testowy S.A.',
+            'additionalBankIsActive' => true,
+            'additionalBankTitle' => 'Inwestycyje',
+            'additionalBankNumber' => '98 7654 3210 9876 5432 1098 7654',
+            'additionalBankName' => 'Bank Drugi S.A.',
             'social' => [
                 'facebook' => true,
                 'youtube' => false,
@@ -107,6 +111,10 @@ class ContactAddressControllerTest extends TestCase
         $response->assertJsonPath('data.nip', '1234563218');
         $response->assertJsonPath('data.bankAccountNumber', '12 3456 7890 1234 5678 9012 3456');
         $response->assertJsonPath('data.bankName', 'Bank Testowy S.A.');
+        $response->assertJsonPath('data.additionalBankIsActive', true);
+        $response->assertJsonPath('data.additionalBankTitle', 'Taca inwestycyjna');
+        $response->assertJsonPath('data.additionalBankNumber', '98 7654 3210 9876 5432 1098 7654');
+        $response->assertJsonPath('data.additionalBankName', 'Bank Drugi S.A.');
         $response->assertJsonPath('data.social.facebook', true);
         $response->assertJsonPath('data.social.instagram', true);
         $response->assertJsonPath('data.social.youtube', false);
@@ -116,6 +124,10 @@ class ContactAddressControllerTest extends TestCase
             'city' => 'Nowowo',
             'post_code' => '11-111',
             'phone' => '+48 999 888 777',
+            'additional_bank_title' => 'Taca inwestycyjna',
+            'additional_bank_number' => '98 7654 3210 9876 5432 1098 7654',
+            'additional_bank_name' => 'Bank Drugi S.A.',
+            'additional_bank_is_active' => true,
         ]);
         $this->assertDatabaseHas('social', ['social_name' => 'facebook', 'visibility' => true]);
         $this->assertDatabaseHas('social', ['social_name' => 'youtube', 'visibility' => false]);
@@ -152,5 +164,50 @@ class ContactAddressControllerTest extends TestCase
         $response = $this->putJson('/api/contact-addresses', $payload);
 
         $response->assertStatus(422);
+    }
+
+    public function test_show_returns_inactive_additional_bank_by_default(): void
+    {
+        $response = $this->getJson('/api/contact-addresses');
+
+        $response->assertOk();
+        $response->assertJsonPath('data.additionalBankIsActive', false);
+        $response->assertJsonPath('data.additionalBankTitle', null);
+        $response->assertJsonPath('data.additionalBankNumber', null);
+        $response->assertJsonPath('data.additionalBankName', null);
+    }
+
+    public function test_update_rejects_active_additional_bank_without_title_and_number(): void
+    {
+        $this->actingAsLevel(PermissionLevel::Administrator);
+
+        $payload = $this->payload();
+        $payload['additionalBankTitle'] = null;
+        $payload['additionalBankNumber'] = null;
+
+        $response = $this->putJson('/api/contact-addresses', $payload);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors(['additionalBankTitle', 'additionalBankNumber']);
+    }
+
+    public function test_update_allows_inactive_additional_bank_with_empty_fields(): void
+    {
+        $this->actingAsLevel(PermissionLevel::Administrator);
+
+        $payload = $this->payload();
+        $payload['additionalBankIsActive'] = false;
+        $payload['additionalBankTitle'] = null;
+        $payload['additionalBankNumber'] = null;
+        $payload['additionalBankName'] = null;
+
+        $response = $this->putJson('/api/contact-addresses', $payload);
+
+        $response->assertOk();
+        $response->assertJsonPath('data.additionalBankIsActive', false);
+        $this->assertDatabaseHas('contact_addresses', [
+            'additional_bank_is_active' => false,
+            'additional_bank_number' => null,
+        ]);
     }
 }

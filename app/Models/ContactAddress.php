@@ -16,6 +16,10 @@ class ContactAddress extends Model
         'nip',
         'bank_account_number',
         'bank_name',
+        'additional_bank_title',
+        'additional_bank_number',
+        'additional_bank_name',
+        'additional_bank_is_active',
         'social',
     ];
 
@@ -23,6 +27,7 @@ class ContactAddress extends Model
     {
         return [
             'social' => 'boolean',
+            'additional_bank_is_active' => 'boolean',
         ];
     }
 

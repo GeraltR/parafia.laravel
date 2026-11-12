@@ -27,6 +27,10 @@ class ContactAddressService
             'nip' => $data['nip'] ?? null,
             'bank_account_number' => $data['bankAccountNumber'] ?? null,
             'bank_name' => $data['bankName'] ?? null,
+            'additional_bank_title' => $data['additionalBankTitle'] ?? null,
+            'additional_bank_number' => $data['additionalBankNumber'] ?? null,
+            'additional_bank_name' => $data['additionalBankName'] ?? null,
+            'additional_bank_is_active' => $data['additionalBankIsActive'] ?? false,
         ]);
 
         foreach (Social::NETWORKS as $network) {

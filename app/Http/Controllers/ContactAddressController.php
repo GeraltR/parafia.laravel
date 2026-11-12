@@ -53,6 +53,10 @@ class ContactAddressController extends Controller
             'nip' => $contact->nip,
             'bankAccountNumber' => $contact->bank_account_number,
             'bankName' => $contact->bank_name,
+            'additionalBankTitle' => $contact->additional_bank_title,
+            'additionalBankNumber' => $contact->additional_bank_number,
+            'additionalBankName' => $contact->additional_bank_name,
+            'additionalBankIsActive' => (bool) $contact->additional_bank_is_active,
             'social' => $visibility,
         ];
     }
