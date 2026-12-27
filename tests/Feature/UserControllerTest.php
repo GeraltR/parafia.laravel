@@ -299,4 +299,20 @@ class UserControllerTest extends TestCase
         $response->assertStatus(422);
         $this->assertDatabaseHas('users', ['id' => $supervisor->id]);
     }
+
+    public function test_password_change_revokes_other_sessions_only(): void
+    {
+        $user = User::factory()->create();
+        $current = $user->createToken('current');
+        $other = $user->createToken('other');
+
+        $this->withToken($current->plainTextToken)
+            ->putJson("/api/users/{$user->id}/password", [
+                'newPassword' => self::VALID_PASSWORD,
+                'newPasswordConfirmation' => self::VALID_PASSWORD,
+            ])->assertStatus(204);
+
+        $this->assertDatabaseHas('personal_access_tokens', ['id' => $current->accessToken->id]);
+        $this->assertDatabaseMissing('personal_access_tokens', ['id' => $other->accessToken->id]);
+    }
 }

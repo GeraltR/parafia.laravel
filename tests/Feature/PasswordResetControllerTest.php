@@ -120,4 +120,19 @@ class PasswordResetControllerTest extends TestCase
 
         $this->assertDatabaseCount('password_reset_tokens', 0);
     }
+
+    public function test_reset_password_revokes_all_tokens(): void
+    {
+        $user = User::factory()->create(['email' => 'known@example.com']);
+        $user->createToken('old-session');
+
+        $this->postJson('/api/reset-password', [
+            'token' => Password::createToken($user),
+            'email' => 'known@example.com',
+            'password' => self::NEW_PASSWORD,
+            'passwordConfirmation' => self::NEW_PASSWORD,
+        ])->assertOk();
+
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
 }

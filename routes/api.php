@@ -32,11 +32,11 @@ Route::get('/user', function (Request $request) {
 })
     ->middleware('auth:sanctum');
 
-Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1,login');
 Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])
-    ->middleware('throttle:5,1');
+    ->middleware('throttle:5,1,forgot');
 Route::post('/reset-password', [PasswordResetController::class, 'reset'])
-    ->middleware('throttle:5,1');
+    ->middleware('throttle:5,1,reset');
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
@@ -144,7 +144,7 @@ Route::get('/contact-addresses', [ContactAddressController::class, 'show']);
 Route::put('/contact-addresses', [ContactAddressController::class, 'update'])
     ->middleware(['auth:sanctum', 'can-write:site']);
 Route::post('/contact-message', [ContactMessageController::class, 'store'])
-    ->middleware('throttle:5,1');
+    ->middleware('throttle:5,1,contact');
 
 Route::post('/content-images', [ContentImageController::class, 'upload'])
     ->middleware(['auth:sanctum', 'can-write:content']);
@@ -155,7 +155,7 @@ Route::delete('/media/{media}', [MediaController::class, 'destroy'])
     ->middleware(['auth:sanctum', 'can-write:site']);
 
 Route::post('/page-views', [PageViewController::class, 'store'])
-    ->middleware('throttle:120,1');
+    ->middleware('throttle:120,1,views');
 Route::get('/page-views/summary', [PageViewController::class, 'summary'])
     ->middleware('auth:sanctum');
 

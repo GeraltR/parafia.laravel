@@ -26,6 +26,7 @@ class PasswordResetController extends Controller
             $request->only('email', 'password', 'token'),
             function (User $user, string $password) {
                 $user->forceFill(['password' => $password])->save();
+                $user->tokens()->delete();
             }
         );
 

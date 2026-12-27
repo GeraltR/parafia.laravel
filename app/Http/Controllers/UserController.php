@@ -12,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class UserController extends Controller
 {
@@ -69,6 +70,15 @@ class UserController extends Controller
         );
 
         $user->update(['password' => $request->validated('newPassword')]);
+
+        $currentToken = $actingUser->currentAccessToken();
+
+        $user->tokens()
+            ->when(
+                $currentToken instanceof PersonalAccessToken,
+                fn ($query) => $query->whereKeyNot($currentToken->getKey())
+            )
+            ->delete();
 
         return response()->noContent();
     }

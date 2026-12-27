@@ -93,4 +93,14 @@ class ContactMessageControllerTest extends TestCase
         $response->assertStatus(422);
         Mail::assertNotSent(ContactMessageMail::class);
     }
+
+    public function test_page_views_do_not_use_up_contact_form_limit(): void
+    {
+        for ($i = 0; $i < 6; $i++) {
+            $this->postJson('/api/page-views', ['path' => '/'])->assertStatus(204);
+        }
+
+        // 422 = validation error, not 429 = rate limited
+        $this->postJson('/api/contact-message', [])->assertStatus(422);
+    }
 }

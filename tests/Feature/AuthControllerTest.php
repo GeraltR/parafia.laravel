@@ -96,4 +96,14 @@ class AuthControllerTest extends TestCase
         $response->assertStatus(204);
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }
+
+    public function test_token_expires_after_twelve_hours(): void
+    {
+        $user = User::factory()->create();
+        $token = $user->createToken('test')->plainTextToken;
+
+        $this->travel(13)->hours();
+
+        $this->withToken($token)->getJson('/api/me')->assertStatus(401);
+    }
 }
