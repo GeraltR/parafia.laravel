@@ -33,7 +33,7 @@ class ContactAddressControllerTest extends TestCase
             'bankAccountNumber' => '12 3456 7890 1234 5678 9012 3456',
             'bankName' => 'Bank Testowy S.A.',
             'additionalBankIsActive' => true,
-            'additionalBankTitle' => 'Inwestycyje',
+            'additionalBankTitle' => 'Taca inwestycyjna',
             'additionalBankNumber' => '98 7654 3210 9876 5432 1098 7654',
             'additionalBankName' => 'Bank Drugi S.A.',
             'social' => [
