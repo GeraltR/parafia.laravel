@@ -1,4 +1,11 @@
 <IfModule mod_headers.c>
+    Header always set Strict-Transport-Security "max-age=31536000"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+<IfModule mod_headers.c>
     <FilesMatch "\.(woff2?|ttf|otf)$">
         Header set Access-Control-Allow-Origin "*"
     </FilesMatch>
